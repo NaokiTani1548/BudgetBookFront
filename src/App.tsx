@@ -307,7 +307,7 @@ function Navigation() {
           {/* ロゴ */}
           <Box
             component={RouterLink}
-            to="/list"
+            to="/calendar"
             sx={{
               display: 'flex',
               alignItems: 'center',
