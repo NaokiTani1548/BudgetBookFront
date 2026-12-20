@@ -54,6 +54,7 @@ export default function ListPage() {
   const [searchResults, setSearchResults] = useState<Expense[] | null>(null)
   const [isSearching, setIsSearching] = useState(false)
   const [searchLoading, setSearchLoading] = useState(false)
+  const [appliedSearchParams, setAppliedSearchParams] = useState<ExpenseSearchParams | null>(null)
 
   // 表示する支出（検索結果 or 通常一覧）
   const displayedExpenses = searchResults !== null ? searchResults : expenses
@@ -64,6 +65,7 @@ export default function ListPage() {
     try {
       const results = await expenseApi.search(params)
       setSearchResults(results)
+      setAppliedSearchParams(params)
       setIsSearching(true)
     } catch {
       showError('検索に失敗しました')
@@ -75,6 +77,7 @@ export default function ListPage() {
   // 検索クリア
   const handleSearchClear = () => {
     setSearchResults(null)
+    setAppliedSearchParams(null)
     setIsSearching(false)
   }
 
@@ -230,6 +233,8 @@ export default function ListPage() {
             onClear={handleSearchClear}
             isSearching={isSearching}
             resultCount={searchResults?.length}
+            resultTotal={searchResults?.reduce((sum, e) => sum + e.amount, 0)}
+            appliedParams={appliedSearchParams}
           />
 
           {searchLoading ? (

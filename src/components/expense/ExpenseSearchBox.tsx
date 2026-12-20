@@ -18,6 +18,7 @@ import {
   useTheme,
 } from '@mui/material'
 import { Search, FilterList, Close } from '@mui/icons-material'
+import dayjs from 'dayjs'
 import type { Category } from '../../types/category'
 import type { ExpenseSearchParams } from '../../api/expenseApi'
 import AppIcon, { IconLabel } from '../common/AppIcon'
@@ -28,6 +29,23 @@ interface Props {
   onClear: () => void
   isSearching: boolean
   resultCount?: number
+  /** 検索結果の支出合計額 */
+  resultTotal?: number
+  /** 実際に検索に使った条件（入力途中の値ではなく、検索ボタンを押した時点の値） */
+  appliedParams?: ExpenseSearchParams | null
+}
+
+const formatCurrency = (amount: number) =>
+  new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'JPY' }).format(amount)
+
+const formatDate = (date: string) => dayjs(date).format('YYYY/M/D')
+
+/** 期間の表示（開始日のみ・終了日のみにも対応） */
+const formatPeriod = (from?: string, to?: string) => {
+  if (from && to) return `${formatDate(from)} 〜 ${formatDate(to)}`
+  if (from) return `${formatDate(from)} 以降`
+  if (to) return `${formatDate(to)} まで`
+  return ''
 }
 
 export default function ExpenseSearchBox({
@@ -36,6 +54,8 @@ export default function ExpenseSearchBox({
   onClear,
   isSearching,
   resultCount,
+  resultTotal,
+  appliedParams,
 }: Props) {
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
@@ -66,6 +86,8 @@ export default function ExpenseSearchBox({
     setShowFilters(false)
     onClear()
   }
+
+  const applied = appliedParams ?? {}
 
   const hasActiveFilters = from || to || categoryId || paymentMethod
 
@@ -176,6 +198,49 @@ export default function ExpenseSearchBox({
       </Collapse>
 
       {/* 検索中の表示 */}
+      {/* 期間を指定して検索したときの合計額 */}
+      {isSearching && (appliedParams?.from || appliedParams?.to) && (
+        <Box
+          sx={{
+            mt: 2,
+            p: { xs: 1.5, sm: 2 },
+            borderRadius: 2.5,
+            display: 'flex',
+            alignItems: 'center',
+            gap: { xs: 1.5, sm: 2 },
+            background: 'linear-gradient(135deg, rgba(217, 83, 79, 0.08) 0%, rgba(244, 162, 97, 0.1) 100%)',
+            border: '1px solid',
+            borderColor: 'rgba(217, 83, 79, 0.2)',
+          }}
+        >
+          <AppIcon name="expense" size={isMobile ? 40 : 48} />
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontWeight: 600 }}>
+              期間内の支出合計
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+              {formatPeriod(appliedParams.from, appliedParams.to)}
+            </Typography>
+          </Box>
+          <Box sx={{ textAlign: 'right' }}>
+            <Typography
+              sx={{
+                color: 'error.main',
+                fontWeight: 700,
+                fontSize: { xs: '1.35rem', sm: '1.75rem' },
+                lineHeight: 1.2,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {formatCurrency(resultTotal ?? 0)}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {resultCount ?? 0}件
+            </Typography>
+          </Box>
+        </Box>
+      )}
+
       {isSearching && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 2, flexWrap: 'wrap' }}>
           <Chip
@@ -183,25 +248,25 @@ export default function ExpenseSearchBox({
             color="primary"
             size="small"
           />
-          {keyword && (
-            <Chip label={`キーワード: ${keyword}`} size="small" variant="outlined" />
+          {applied.keyword && (
+            <Chip label={`キーワード: ${applied.keyword}`} size="small" variant="outlined" />
           )}
-          {from && (
-            <Chip label={`開始: ${from}`} size="small" variant="outlined" />
+          {applied.from && (
+            <Chip label={`開始: ${applied.from}`} size="small" variant="outlined" />
           )}
-          {to && (
-            <Chip label={`終了: ${to}`} size="small" variant="outlined" />
+          {applied.to && (
+            <Chip label={`終了: ${applied.to}`} size="small" variant="outlined" />
           )}
-          {categoryId && (
+          {applied.categoryId && (
             <Chip
-              label={`カテゴリ: ${categories.find((c) => c.id === categoryId)?.name || ''}`}
+              label={`カテゴリ: ${categories.find((c) => c.id === applied.categoryId)?.name || ''}`}
               size="small"
               variant="outlined"
             />
           )}
-          {paymentMethod && (
+          {applied.paymentMethod && (
             <Chip
-              label={`支払方法: ${paymentMethod === 'CASH' ? '現金' : 'クレカ'}`}
+              label={`支払方法: ${applied.paymentMethod === 'CASH' ? '現金' : 'クレカ'}`}
               size="small"
               variant="outlined"
             />
