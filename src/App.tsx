@@ -60,11 +60,11 @@ interface MenuItemDef {
 }
 
 const menuItems: MenuItemDef[] = [
-  { path: '/calendar', label: 'カレンダー', shortLabel: 'カレンダー', icon: 'calendar', primary: true },
   { path: '/list', label: '収支リスト', shortLabel: 'リスト', icon: 'list', primary: true },
-  { path: '/ocr', label: 'レシート読取', shortLabel: 'レシート', icon: 'ocr', primary: true },
+  { path: '/mail', label: 'メール読取', shortLabel: 'メール', icon: 'mail', primary: true },
+  { path: '/calendar', label: 'カレンダー', shortLabel: 'カレンダー', icon: 'calendar', primary: true },
   { path: '/statistics', label: '統計', shortLabel: '統計', icon: 'statistics', primary: true },
-  { path: '/mail', label: 'メール読取', shortLabel: 'メール', icon: 'mail', primary: false },
+  { path: '/ocr', label: 'レシート読取', shortLabel: 'レシート', icon: 'ocr', primary: false },
   { path: '/recurring', label: '定期支出', shortLabel: '定期支出', icon: 'recurring', primary: false },
   { path: '/categories', label: 'カテゴリ', shortLabel: 'カテゴリ', icon: 'category', primary: false },
 ]

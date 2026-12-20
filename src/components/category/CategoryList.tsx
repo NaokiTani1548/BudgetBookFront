@@ -16,6 +16,7 @@ import {
 } from '@mui/material'
 import { Edit, Delete } from '@mui/icons-material'
 import type { Category } from '../../types/category'
+import { EmptyState } from '../common/AppIcon'
 
 interface Props {
   categories: Category[]
@@ -32,7 +33,7 @@ export default function CategoryList({ categories, onEdit, onDelete }: Props) {
     if (categories.length === 0) {
       return (
         <Paper sx={{ p: 4, textAlign: 'center', borderRadius: 3 }}>
-          <Typography color="text.secondary">😢 カテゴリがありません</Typography>
+          <EmptyState message="カテゴリがありません" />
         </Paper>
       )
     }
@@ -104,7 +105,7 @@ export default function CategoryList({ categories, onEdit, onDelete }: Props) {
           {categories.length === 0 ? (
             <TableRow>
               <TableCell colSpan={3} align="center" sx={{ py: 6 }}>
-                <Typography color="text.secondary">😢 カテゴリがありません</Typography>
+                <EmptyState message="カテゴリがありません" />
               </TableCell>
             </TableRow>
           ) : (

@@ -14,6 +14,7 @@ import type { CreateIncomeRequest } from '../../types/income'
 import type { Category, CreateCategoryRequest } from '../../types/category'
 import CategorySelectWithCreate from '../category/CategorySelectWithCreate'
 import { isPlanned } from '../../utils/dateUtils'
+import { IconLabel } from '../common/AppIcon'
 
 interface Props {
   categories: Category[]
@@ -61,7 +62,7 @@ export default function IncomeForm({ categories, onSubmit, onCreateCategory, ini
     <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 3, borderRadius: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
         <Typography variant="h6" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
-          💰 収入を追加
+          <IconLabel icon="income">収入を追加</IconLabel>
         </Typography>
         {isPlannedDate && (
           <Typography variant="body2" sx={{ color: 'warning.main' }}>

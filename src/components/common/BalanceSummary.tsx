@@ -1,5 +1,5 @@
-import { Box, Paper, Typography } from '@mui/material'
-import { AccountBalanceWallet } from '@mui/icons-material'
+import { Box, Paper, Skeleton, Typography } from '@mui/material'
+import { AccountBalanceWalletRounded } from '@mui/icons-material'
 import type { ForecastSummary } from '../../types/summary'
 
 interface Props {
@@ -26,7 +26,13 @@ export default function BalanceSummary({ summary, loading }: Props) {
           borderColor: 'primary.light',
         }}
       >
-        <Typography color="text.secondary">読み込み中...</Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Skeleton variant="rounded" width={48} height={48} sx={{ borderRadius: 2 }} />
+          <Box sx={{ flex: 1 }}>
+            <Skeleton width={80} height={20} />
+            <Skeleton width="60%" sx={{ maxWidth: 240, fontSize: '2.125rem' }} />
+          </Box>
+        </Box>
       </Paper>
     )
   }
@@ -49,11 +55,12 @@ export default function BalanceSummary({ summary, loading }: Props) {
           position: 'absolute',
           right: -20,
           top: -20,
-          fontSize: '8rem',
-          opacity: 0.1,
+          opacity: 0.08,
+          color: 'primary.dark',
+          display: 'flex',
         }}
       >
-        💰
+        <AccountBalanceWalletRounded sx={{ fontSize: '9rem', transform: 'rotate(-12deg)' }} />
       </Box>
 
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, position: 'relative' }}>
@@ -66,7 +73,7 @@ export default function BalanceSummary({ summary, loading }: Props) {
             display: 'flex',
           }}
         >
-          <AccountBalanceWallet />
+          <AccountBalanceWalletRounded />
         </Box>
         <Box>
           <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>

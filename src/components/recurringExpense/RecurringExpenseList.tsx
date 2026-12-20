@@ -18,6 +18,7 @@ import {
 } from '@mui/material'
 import { Edit, Delete } from '@mui/icons-material'
 import type { RecurringExpense } from '../../types/recurringExpense'
+import { EmptyState } from '../common/AppIcon'
 
 interface Props {
   recurringExpenses: RecurringExpense[]
@@ -47,7 +48,7 @@ export default function RecurringExpenseList({
     if (recurringExpenses.length === 0) {
       return (
         <Paper sx={{ p: 4, textAlign: 'center', borderRadius: 3 }}>
-          <Typography color="text.secondary">😢 定期支出がありません</Typography>
+          <EmptyState message="定期支出がありません" />
         </Paper>
       )
     }
@@ -164,7 +165,7 @@ export default function RecurringExpenseList({
           {recurringExpenses.length === 0 ? (
             <TableRow>
               <TableCell colSpan={8} align="center" sx={{ py: 6 }}>
-                <Typography color="text.secondary">😢 定期支出がありません</Typography>
+                <EmptyState message="定期支出がありません" />
               </TableCell>
             </TableRow>
           ) : (

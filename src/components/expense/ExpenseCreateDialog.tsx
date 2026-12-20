@@ -17,6 +17,7 @@ import type { CreateExpenseRequest } from '../../types/expense'
 import type { Category, CreateCategoryRequest } from '../../types/category'
 import CategorySelectWithCreate from '../category/CategorySelectWithCreate'
 import { isPlanned } from '../../utils/dateUtils'
+import { IconLabel } from '../common/AppIcon'
 
 interface Props {
   open: boolean
@@ -60,7 +61,9 @@ function ExpenseCreateForm({ categories, onClose, onSubmit, onCreateCategory }: 
   return (
     <>
       <DialogTitle>
-        {isPlannedDate ? '📋 支出予定を追加' : '💸 支出を追加'}
+        <IconLabel icon={isPlannedDate ? 'planned' : 'expense'}>
+          {isPlannedDate ? '支出予定を追加' : '支出を追加'}
+        </IconLabel>
       </DialogTitle>
       <DialogContent>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
@@ -96,8 +99,8 @@ function ExpenseCreateForm({ categories, onClose, onSubmit, onCreateCategory }: 
               label="支払方法"
               onChange={(e) => setPaymentMethod(e.target.value)}
             >
-              <MenuItem value="CASH">💵 現金</MenuItem>
-              <MenuItem value="CREDIT_CARD">💳 クレカ</MenuItem>
+              <MenuItem value="CASH">現金</MenuItem>
+              <MenuItem value="CREDIT_CARD">クレカ</MenuItem>
             </Select>
           </FormControl>
           <TextField

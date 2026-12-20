@@ -20,6 +20,7 @@ import {
 import { Search, FilterList, Close } from '@mui/icons-material'
 import type { Category } from '../../types/category'
 import type { ExpenseSearchParams } from '../../api/expenseApi'
+import AppIcon, { IconLabel } from '../common/AppIcon'
 
 interface Props {
   categories: Category[]
@@ -71,7 +72,7 @@ export default function ExpenseSearchBox({
   return (
     <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 3, borderRadius: 3 }}>
       <Typography variant="h6" sx={{ mb: 2, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
-        🔍 支出を検索
+        <IconLabel icon="search">支出を検索</IconLabel>
       </Typography>
 
       {/* キーワード検索 */}
@@ -161,8 +162,14 @@ export default function ExpenseSearchBox({
               fullWidth={isMobile}
             >
               <ToggleButton value="">すべて</ToggleButton>
-              <ToggleButton value="CASH">💵 現金</ToggleButton>
-              <ToggleButton value="CREDIT_CARD">💳 クレカ</ToggleButton>
+              <ToggleButton value="CASH" sx={{ gap: 0.5 }}>
+                <AppIcon name="cash" variant="plain" size={18} tone={paymentMethod === 'CASH' ? undefined : 'gray'} />
+                現金
+              </ToggleButton>
+              <ToggleButton value="CREDIT_CARD" sx={{ gap: 0.5 }}>
+                <AppIcon name="card" variant="plain" size={18} tone={paymentMethod === 'CREDIT_CARD' ? undefined : 'gray'} />
+                クレカ
+              </ToggleButton>
             </ToggleButtonGroup>
           </Box>
         </Box>

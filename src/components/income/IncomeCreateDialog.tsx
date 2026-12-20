@@ -13,6 +13,7 @@ import type { CreateIncomeRequest } from '../../types/income'
 import type { Category, CreateCategoryRequest } from '../../types/category'
 import CategorySelectWithCreate from '../category/CategorySelectWithCreate'
 import { isPlanned } from '../../utils/dateUtils'
+import { IconLabel } from '../common/AppIcon'
 
 interface Props {
   open: boolean
@@ -54,7 +55,9 @@ function IncomeCreateForm({ categories, onClose, onSubmit, onCreateCategory }: O
   return (
     <>
       <DialogTitle>
-        {isPlannedDate ? '📋 収入予定を追加' : '💰 収入を追加'}
+        <IconLabel icon={isPlannedDate ? 'planned' : 'income'}>
+          {isPlannedDate ? '収入予定を追加' : '収入を追加'}
+        </IconLabel>
       </DialogTitle>
       <DialogContent>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>

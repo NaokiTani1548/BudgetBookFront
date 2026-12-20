@@ -19,6 +19,7 @@ import { Edit, Delete } from '@mui/icons-material'
 import dayjs from 'dayjs'
 import type { Income } from '../../types/income'
 import { isPlanned } from '../../utils/dateUtils'
+import AppIcon, { IconLabel, EmptyState } from '../common/AppIcon'
 
 interface Props {
   incomes: Income[]
@@ -43,7 +44,7 @@ export default function IncomeList({ incomes, onEdit, onDelete, showDate = true 
     if (incomes.length === 0) {
       return (
         <Paper sx={{ p: 4, textAlign: 'center', borderRadius: 3 }}>
-          <Typography color="text.secondary">😢 データがありません</Typography>
+          <EmptyState message="データがありません" />
         </Paper>
       )
     }
@@ -68,7 +69,7 @@ export default function IncomeList({ incomes, onEdit, onDelete, showDate = true 
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                     {showDate && (
                       <Typography variant="body2" color="text.secondary">
-                        📅 {dayjs(income.incomeDate).format('MM/DD')}
+                        <IconLabel icon="calendar" variant="plain">{dayjs(income.incomeDate).format('MM/DD')}</IconLabel>
                       </Typography>
                     )}
                     <Chip
@@ -143,19 +144,19 @@ export default function IncomeList({ incomes, onEdit, onDelete, showDate = true 
       <Table>
         <TableHead>
           <TableRow>
-            {showDate && <TableCell sx={headerCellStyle}>📅 日付</TableCell>}
-            <TableCell sx={headerCellStyle}>🏷️ カテゴリ</TableCell>
-            <TableCell sx={headerCellStyle}>📝 説明</TableCell>
-            <TableCell sx={headerCellStyle} align="right">💰 金額</TableCell>
-            <TableCell sx={headerCellStyle}>📌 状態</TableCell>
-            <TableCell sx={headerCellStyle} align="center">⚙️ 操作</TableCell>
+            {showDate && <TableCell sx={headerCellStyle}>日付</TableCell>}
+            <TableCell sx={headerCellStyle}>カテゴリ</TableCell>
+            <TableCell sx={headerCellStyle}>説明</TableCell>
+            <TableCell sx={headerCellStyle} align="right">金額</TableCell>
+            <TableCell sx={headerCellStyle}>状態</TableCell>
+            <TableCell sx={headerCellStyle} align="center">操作</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {incomes.length === 0 ? (
             <TableRow>
               <TableCell colSpan={showDate ? 6 : 5} align="center" sx={{ py: 6 }}>
-                <Typography color="text.secondary">😢 データがありません</Typography>
+                <EmptyState message="データがありません" />
               </TableCell>
             </TableRow>
           ) : (
@@ -187,7 +188,8 @@ export default function IncomeList({ incomes, onEdit, onDelete, showDate = true 
                   </TableCell>
                   <TableCell>
                     <Chip
-                      label={planned ? '📋 予定' : '✅ 実績'}
+                      label={planned ? '予定' : '実績'}
+                      icon={<AppIcon name={planned ? 'planned' : 'actual'} variant="plain" size={16} sx={{ color: 'inherit !important' }} />}
                       size="small"
                       sx={{
                         backgroundColor: planned ? 'rgba(255, 183, 77, 0.2)' : 'rgba(129, 199, 132, 0.1)',

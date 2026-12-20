@@ -19,6 +19,7 @@ import ConfirmDialog from '../components/common/ConfirmDialog'
 import { useNotification } from '../hooks/useNotification'
 import type { Category, CreateCategoryRequest, UpdateCategoryRequest } from '../types/category'
 import PageIcon from '../components/common/PageIcon'
+import AppIcon from '../components/common/AppIcon'
 
 export default function CategoryPage() {
   const theme = useTheme()
@@ -134,8 +135,8 @@ export default function CategoryPage() {
           },
         }}
       >
-        <Tab label="💸 支出" value="EXPENSE" />
-        <Tab label="💰 収入" value="INCOME" />
+        <Tab label="支出" icon={<AppIcon name="expense" variant="plain" size={20} sx={{ color: "inherit" }} />} iconPosition="start" sx={{ minHeight: 48 }} value="EXPENSE" />
+        <Tab label="収入" icon={<AppIcon name="income" variant="plain" size={20} sx={{ color: "inherit" }} />} iconPosition="start" sx={{ minHeight: 48 }} value="INCOME" />
       </Tabs>
 
       {/* リスト */}

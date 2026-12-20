@@ -33,6 +33,9 @@ import ConfirmDialog from '../components/common/ConfirmDialog'
 import type { CreateExpenseRequest, UpdateExpenseRequest } from '../types/expense'
 import type { Expense } from '../types/expense'
 import type { Income, CreateIncomeRequest, UpdateIncomeRequest } from '../types/income'
+import { IconLabel } from '../components/common/AppIcon'
+import PageIcon from '../components/common/PageIcon'
+import AppIcon from '../components/common/AppIcon'
 
 export default function DayDetailPage() {
   const { date } = useParams<{ date: string }>()
@@ -195,7 +198,8 @@ export default function DayDetailPage() {
             variant={isMobile ? 'h5' : 'h4'}
             sx={{ fontWeight: 700, color: 'primary.main' }}
           >
-            📅 {currentDate.format('YYYY年M月D日')}
+            <PageIcon name="calendar" size={isMobile ? 32 : 40} sx={{ mr: 1.5, verticalAlign: 'middle' }} />
+            {currentDate.format('YYYY年M月D日')}
           </Typography>
           <IconButton onClick={() => navigateDate('next')}>
             <ChevronRight />
@@ -217,7 +221,7 @@ export default function DayDetailPage() {
       >
         <Box sx={{ textAlign: 'center', minWidth: { xs: '45%', sm: 'auto' } }}>
           <Typography variant="caption" color="text.secondary">
-            📥 収入
+            <IconLabel icon="income" variant="plain">収入</IconLabel>
           </Typography>
           <Typography
             variant={isMobile ? 'body1' : 'h6'}
@@ -228,7 +232,7 @@ export default function DayDetailPage() {
         </Box>
         <Box sx={{ textAlign: 'center', minWidth: { xs: '45%', sm: 'auto' } }}>
           <Typography variant="caption" color="text.secondary">
-            📤 支出
+            <IconLabel icon="expense" variant="plain">支出</IconLabel>
           </Typography>
           <Typography
             variant={isMobile ? 'body1' : 'h6'}
@@ -240,7 +244,7 @@ export default function DayDetailPage() {
         {summary && (
           <Box sx={{ textAlign: 'center', minWidth: { xs: '100%', sm: 'auto' } }}>
             <Typography variant="caption" color="text.secondary">
-              💰 この日時点の残高
+              <IconLabel icon="wallet" variant="plain">この日時点の残高</IconLabel>
             </Typography>
             <Typography
               variant={isMobile ? 'body1' : 'h6'}
@@ -269,8 +273,8 @@ export default function DayDetailPage() {
           },
         }}
       >
-        <Tab label={`💸 支出 (${expenses.length})`} value="expense" />
-        <Tab label={`💰 収入 (${incomes.length})`} value="income" />
+        <Tab label={`支出 (${expenses.length})`} icon={<AppIcon name="expense" variant="plain" size={20} sx={{ color: "inherit" }} />} iconPosition="start" sx={{ minHeight: 48 }} value="expense" />
+        <Tab label={`収入 (${incomes.length})`} icon={<AppIcon name="income" variant="plain" size={20} sx={{ color: "inherit" }} />} iconPosition="start" sx={{ minHeight: 48 }} value="income" />
       </Tabs>
 
     {/* フォーム・リスト */}

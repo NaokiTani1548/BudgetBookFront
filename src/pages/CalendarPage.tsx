@@ -13,6 +13,7 @@ import BalanceSummary from '../components/common/BalanceSummary'
 import ExpenseByCategoryChart from '../components/chart/ExpenseByCategoryChart'
 import Loading from '../components/common/Loading'
 import PageIcon from '../components/common/PageIcon'
+import { IconLabel } from '../components/common/AppIcon'
 
 export default function CalendarPage() {
   const navigate = useNavigate()
@@ -115,7 +116,7 @@ export default function CalendarPage() {
       >
         <Box sx={{ textAlign: 'center', minWidth: { xs: '30%', sm: 'auto' } }}>
           <Typography variant="caption" color="text.secondary">
-            📥 収入
+            <IconLabel icon="income" variant="plain">収入</IconLabel>
           </Typography>
           <Typography
             variant={isMobile ? 'body1' : 'h6'}
@@ -126,7 +127,7 @@ export default function CalendarPage() {
         </Box>
         <Box sx={{ textAlign: 'center', minWidth: { xs: '30%', sm: 'auto' } }}>
           <Typography variant="caption" color="text.secondary">
-            📤 支出
+            <IconLabel icon="expense" variant="plain">支出</IconLabel>
           </Typography>
           <Typography
             variant={isMobile ? 'body1' : 'h6'}
@@ -137,7 +138,7 @@ export default function CalendarPage() {
         </Box>
         <Box sx={{ textAlign: 'center', minWidth: { xs: '30%', sm: 'auto' } }}>
           <Typography variant="caption" color="text.secondary">
-            📊 収支
+            <IconLabel icon="balance" variant="plain">収支</IconLabel>
           </Typography>
           <Typography
             variant={isMobile ? 'body1' : 'h6'}

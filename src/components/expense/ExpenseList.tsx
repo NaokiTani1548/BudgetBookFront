@@ -19,6 +19,7 @@ import { Edit, Delete } from '@mui/icons-material'
 import dayjs from 'dayjs'
 import type { Expense } from '../../types/expense'
 import { isPlanned } from '../../utils/dateUtils'
+import AppIcon, { IconLabel, EmptyState } from '../common/AppIcon'
 
 interface Props {
   expenses: Expense[]
@@ -43,7 +44,7 @@ export default function ExpenseList({ expenses, onEdit, onDelete, showDate = tru
     if (expenses.length === 0) {
       return (
         <Paper sx={{ p: 4, textAlign: 'center', borderRadius: 3 }}>
-          <Typography color="text.secondary">😢 データがありません</Typography>
+          <EmptyState message="データがありません" />
         </Paper>
       )
     }
@@ -68,7 +69,7 @@ export default function ExpenseList({ expenses, onEdit, onDelete, showDate = tru
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                     {showDate && (
                       <Typography variant="body2" color="text.secondary">
-                        📅 {dayjs(expense.expenseDate).format('MM/DD')}
+                        <IconLabel icon="calendar" variant="plain">{dayjs(expense.expenseDate).format('MM/DD')}</IconLabel>
                       </Typography>
                     )}
                     <Chip
@@ -107,7 +108,8 @@ export default function ExpenseList({ expenses, onEdit, onDelete, showDate = tru
                 {/* 下段：支払方法・操作 */}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Chip
-                    label={expense.paymentMethod === 'CASH' ? '💵 現金' : '💳 クレカ'}
+                    label={expense.paymentMethod === 'CASH' ? '現金' : 'クレカ'}
+                    icon={<AppIcon name={expense.paymentMethod === 'CASH' ? 'cash' : 'card'} variant="plain" size={16} sx={{ color: 'inherit !important' }} />}
                     size="small"
                     sx={{
                       backgroundColor: expense.paymentMethod === 'CASH'
@@ -157,20 +159,20 @@ export default function ExpenseList({ expenses, onEdit, onDelete, showDate = tru
       <Table>
         <TableHead>
           <TableRow>
-            {showDate && <TableCell sx={headerCellStyle}>📅 日付</TableCell>}
-            <TableCell sx={headerCellStyle}>🏷️ カテゴリ</TableCell>
-            <TableCell sx={headerCellStyle}>📝 説明</TableCell>
-            <TableCell sx={headerCellStyle} align="right">💰 金額</TableCell>
-            <TableCell sx={headerCellStyle}>💳 支払方法</TableCell>
-            <TableCell sx={headerCellStyle}>📌 状態</TableCell>
-            <TableCell sx={headerCellStyle} align="center">⚙️ 操作</TableCell>
+            {showDate && <TableCell sx={headerCellStyle}>日付</TableCell>}
+            <TableCell sx={headerCellStyle}>カテゴリ</TableCell>
+            <TableCell sx={headerCellStyle}>説明</TableCell>
+            <TableCell sx={headerCellStyle} align="right">金額</TableCell>
+            <TableCell sx={headerCellStyle}>支払方法</TableCell>
+            <TableCell sx={headerCellStyle}>状態</TableCell>
+            <TableCell sx={headerCellStyle} align="center">操作</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {expenses.length === 0 ? (
             <TableRow>
               <TableCell colSpan={showDate ? 7 : 6} align="center" sx={{ py: 6 }}>
-                <Typography color="text.secondary">😢 データがありません</Typography>
+                <EmptyState message="データがありません" />
               </TableCell>
             </TableRow>
           ) : (
@@ -202,7 +204,8 @@ export default function ExpenseList({ expenses, onEdit, onDelete, showDate = tru
                   </TableCell>
                   <TableCell>
                     <Chip
-                      label={expense.paymentMethod === 'CASH' ? '💵 現金' : '💳 クレカ'}
+                      label={expense.paymentMethod === 'CASH' ? '現金' : 'クレカ'}
+                    icon={<AppIcon name={expense.paymentMethod === 'CASH' ? 'cash' : 'card'} variant="plain" size={16} sx={{ color: 'inherit !important' }} />}
                       size="small"
                       sx={{
                         backgroundColor: expense.paymentMethod === 'CASH'
@@ -215,7 +218,8 @@ export default function ExpenseList({ expenses, onEdit, onDelete, showDate = tru
                   </TableCell>
                   <TableCell>
                     <Chip
-                      label={planned ? '📋 予定' : '✅ 実績'}
+                      label={planned ? '予定' : '実績'}
+                      icon={<AppIcon name={planned ? 'planned' : 'actual'} variant="plain" size={16} sx={{ color: 'inherit !important' }} />}
                       size="small"
                       sx={{
                         backgroundColor: planned ? 'rgba(255, 183, 77, 0.2)' : 'rgba(93, 156, 89, 0.1)',

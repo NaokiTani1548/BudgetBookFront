@@ -4,13 +4,14 @@ import {
   Button,
   Paper,
   Typography,
-  CircularProgress,
   Alert,
   useMediaQuery,
   useTheme,
 } from '@mui/material'
-import { CameraAlt, Upload, Receipt } from '@mui/icons-material'
+import { PhotoCameraRounded, FileUploadRounded } from '@mui/icons-material'
 import { ocrApi, type OcrItem } from '../../api/ocrApi'
+import Loading from '../common/Loading'
+import AppIcon, { IconLabel } from '../common/AppIcon'
 
 interface Props {
   onAnalyzeComplete: (items: OcrItem[]) => void
@@ -77,7 +78,7 @@ export default function OcrUploader({ onAnalyzeComplete }: Props) {
   return (
     <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 3, borderRadius: 3 }}>
       <Typography variant="h6" sx={{ mb: 2, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
-        📸 レシート・明細を読み取り
+        <IconLabel icon="camera">レシート・明細を読み取り</IconLabel>
       </Typography>
 
       {error && (
@@ -97,24 +98,16 @@ export default function OcrUploader({ onAnalyzeComplete }: Props) {
             gap: 2,
           }}
         >
-          {preview && (
-            <Box
-              component="img"
-              src={preview}
-              alt="解析中"
-              sx={{
-                maxWidth: '200px',
-                maxHeight: '200px',
-                borderRadius: 2,
-                opacity: 0.7,
-                mb: 2,
-              }}
-            />
-          )}
-          <CircularProgress sx={{ color: 'primary.main' }} />
-          <Typography color="text.secondary">
-            AIが画像を解析中です...（3〜10秒）
-          </Typography>
+          <Loading message="AIが画像を解析中" subMessage="3〜10秒ほどかかります" minHeight={0}>
+            {preview ? (
+              <Box
+                component="img"
+                src={preview}
+                alt="解析中の画像"
+                sx={{ width: 56, height: 56, objectFit: 'cover', borderRadius: '14px' }}
+              />
+            ) : undefined}
+          </Loading>
         </Box>
       ) : (
         <>
@@ -139,7 +132,7 @@ export default function OcrUploader({ onAnalyzeComplete }: Props) {
             }}
             onClick={() => fileInputRef.current?.click()}
           >
-            <Receipt sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
+            <AppIcon name="receipt" size={64} sx={{ mb: 2 }} />
             <Typography variant="body1" color="text.secondary" sx={{ mb: 1 }}>
               ここに画像をドロップ、またはクリックして選択
             </Typography>
@@ -159,7 +152,7 @@ export default function OcrUploader({ onAnalyzeComplete }: Props) {
           >
             <Button
               variant="contained"
-              startIcon={<CameraAlt />}
+              startIcon={<PhotoCameraRounded />}
               onClick={() => cameraInputRef.current?.click()}
               fullWidth={isMobile}
               sx={{ flex: 1 }}
@@ -168,7 +161,7 @@ export default function OcrUploader({ onAnalyzeComplete }: Props) {
             </Button>
             <Button
               variant="outlined"
-              startIcon={<Upload />}
+              startIcon={<FileUploadRounded />}
               onClick={() => fileInputRef.current?.click()}
               fullWidth={isMobile}
               sx={{ flex: 1 }}
@@ -199,7 +192,9 @@ export default function OcrUploader({ onAnalyzeComplete }: Props) {
       {/* ヒント */}
       <Box sx={{ mt: 2, p: 2, backgroundColor: 'rgba(0,0,0,0.02)', borderRadius: 2 }}>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.8 }}>
-          💡 対応している画像: レシート、PayPay・楽天Payなどの決済履歴、クレジットカード明細、銀行アプリの履歴
+          <IconLabel icon="tip" variant="plain">対応している画像</IconLabel>
+          <br />
+          レシート、PayPay・楽天Payなどの決済履歴、クレジットカード明細、銀行アプリの履歴
         </Typography>
       </Box>
     </Paper>

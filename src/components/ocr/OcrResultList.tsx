@@ -21,6 +21,7 @@ import dayjs from 'dayjs'
 import type { OcrItem } from '../../api/ocrApi'
 import type { Category, CreateCategoryRequest } from '../../types/category'
 import CategorySelectWithCreate from '../category/CategorySelectWithCreate'
+import AppIcon from '../common/AppIcon'
 
 const VALID_PAYMENT_METHODS = ['CASH', 'CREDIT_CARD']
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
@@ -63,7 +64,7 @@ export default function OcrResultList({
   onSubmit,
   onCancel,
   submitting,
-  title = '📝 読み取り結果',
+  title = '読み取り結果',
   initialChecked,
   renderItemExtra,
 }: Props) {
@@ -304,164 +305,139 @@ export default function OcrResultList({
             transition: 'opacity 0.2s, border-color 0.2s',
           }
 
-          // スマホ：縦積みのカードレイアウト
-          if (isMobile) {
-            return (
-              <Box key={item.id} sx={{ ...cardSx, p: 1.5 }}>
-                {/* 1段目：チェック・説明・編集 */}
-                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5 }}>
-                  <Checkbox
-                    checked={item.checked}
-                    onChange={() => handleToggle(item.id)}
-                    size="small"
-                    sx={{ p: 0.5, ml: -0.5 }}
-                  />
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      flex: 1,
-                      minWidth: 0,
-                      fontWeight: 600,
-                      pt: 0.5,
-                      lineHeight: 1.4,
-                      wordBreak: 'break-word',
-                    }}
-                  >
-                    {item.description || '（説明なし）'}
-                  </Typography>
-                  <IconButton
-                    size="small"
-                    onClick={() => handleToggleEdit(item.id)}
-                    color={item.isEditing ? 'primary' : 'default'}
-                    sx={{ mt: -0.25, mr: -0.5 }}
-                  >
-                    {item.isEditing ? <Close fontSize="small" /> : <Edit fontSize="small" />}
-                  </IconButton>
-                </Box>
-
-                {item.isEditing ? (
-                  <Box sx={{ mt: 1.5 }}>{editForm}</Box>
-                ) : (
-                  <>
-                    {/* 2段目：日付・支払方法・金額 */}
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.75,
-                        mt: 0.75,
-                        mb: 1.25,
-                        pl: 4,
-                      }}
-                    >
-                      <Typography variant="caption" color="text.secondary">
-                        {formatShortDate(item.expenseDate)}
-                      </Typography>
-                      <Chip
-                        label={item.paymentMethod === 'CASH' ? '💵 現金' : '💳 クレカ'}
-                        size="small"
-                        sx={{
-                          height: 20,
-                          fontSize: '0.68rem',
-                          backgroundColor:
-                            item.paymentMethod === 'CASH'
-                              ? 'rgba(129, 199, 132, 0.2)'
-                              : 'rgba(244, 162, 97, 0.2)',
-                        }}
-                      />
-                      <Typography
-                        sx={{
-                          ml: 'auto',
-                          color: 'error.main',
-                          fontWeight: 700,
-                          fontSize: '1.15rem',
-                          fontVariantNumeric: 'tabular-nums',
-                        }}
-                      >
-                        {formatCurrency(item.amount)}
-                      </Typography>
-                    </Box>
-                    {categorySelect}
-                  </>
-                )}
-                {renderItemExtra?.(item)}
-              </Box>
-            )
-          }
-
-          // PC：従来のレイアウト
+          // スマホ・PC 共通のカードレイアウト（PC は余白・文字を少し大きく、カテゴリと登録済み支出を横並び）
           return (
-            <Box key={item.id} sx={{ ...cardSx, p: 2 }}>
-              <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+            <Box key={item.id} sx={{ ...cardSx, p: { xs: 1.5, sm: 2 } }}>
+              {/* 1段目：チェック・説明・編集 */}
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5 }}>
                 <Checkbox
                   checked={item.checked}
                   onChange={() => handleToggle(item.id)}
-                  sx={{ mt: -0.5 }}
+                  size={isMobile ? 'small' : 'medium'}
+                  sx={{ p: 0.5, ml: -0.5 }}
                 />
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  {item.isEditing ? (
-                    editForm
-                  ) : (
-                    <>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-                        <Box>
-                          <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                            {item.description}
-                          </Typography>
-                          <Typography variant="body2" color="text.secondary">
-                            {item.expenseDate} ・ {item.paymentMethod === 'CASH' ? '現金' : 'クレカ'}
-                          </Typography>
-                        </Box>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <Typography variant="h6" sx={{ color: 'error.main', fontWeight: 700 }}>
-                            {formatCurrency(item.amount)}
-                          </Typography>
-                          <IconButton size="small" onClick={() => handleToggleEdit(item.id)}>
-                            <Edit fontSize="small" />
-                          </IconButton>
-                        </Box>
-                      </Box>
-                      {categorySelect}
-                    </>
-                  )}
-                  {renderItemExtra?.(item)}
-                </Box>
+                <Typography
+                  sx={{
+                    flex: 1,
+                    minWidth: 0,
+                    fontWeight: 600,
+                    fontSize: { xs: '0.875rem', sm: '1rem' },
+                    pt: { xs: 0.5, sm: 0.6 },
+                    lineHeight: 1.4,
+                    wordBreak: 'break-word',
+                  }}
+                >
+                  {item.description || '（説明なし）'}
+                </Typography>
+                <IconButton
+                  size="small"
+                  onClick={() => handleToggleEdit(item.id)}
+                  color={item.isEditing ? 'primary' : 'default'}
+                  sx={{ mt: { xs: -0.25, sm: 0 }, mr: -0.5 }}
+                >
+                  {item.isEditing ? <Close fontSize="small" /> : <Edit fontSize="small" />}
+                </IconButton>
+              </Box>
+
+              {item.isEditing ? (
+                <Box sx={{ mt: 1.5 }}>{editForm}</Box>
+              ) : (
+                <>
+                  {/* 2段目：日付・支払方法・金額 */}
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 0.75,
+                      mt: 0.75,
+                      mb: 1.25,
+                      pl: { xs: 4, sm: 5 },
+                    }}
+                  >
+                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: { sm: '0.8rem' } }}>
+                      {formatShortDate(item.expenseDate)}
+                    </Typography>
+                    <Chip
+                      label={item.paymentMethod === 'CASH' ? '現金' : 'クレカ'}
+                      icon={<AppIcon name={item.paymentMethod === 'CASH' ? 'cash' : 'card'} variant="plain" size={14} />}
+                      size="small"
+                      sx={{
+                        height: { xs: 20, sm: 22 },
+                        fontSize: { xs: '0.68rem', sm: '0.72rem' },
+                        backgroundColor:
+                          item.paymentMethod === 'CASH'
+                            ? 'rgba(129, 199, 132, 0.2)'
+                            : 'rgba(244, 162, 97, 0.2)',
+                      }}
+                    />
+                    <Typography
+                      sx={{
+                        ml: 'auto',
+                        color: 'error.main',
+                        fontWeight: 700,
+                        fontSize: { xs: '1.15rem', sm: '1.35rem' },
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {formatCurrency(item.amount)}
+                    </Typography>
+                  </Box>
+                </>
+              )}
+
+              {/* 3段目：カテゴリ選択・登録済み支出など（PC は横並び） */}
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', md: renderItemExtra && !item.isEditing ? 'minmax(240px, 2fr) 3fr' : '1fr' },
+                  gap: { xs: 0, md: 2 },
+                  alignItems: 'start',
+                  pl: { xs: 0, sm: 5 },
+                  '& > .extra > *': { mt: { md: 0 } },
+                }}
+              >
+                {!item.isEditing && <Box>{categorySelect}</Box>}
+                {renderItemExtra && <Box className="extra">{renderItemExtra(item)}</Box>}
               </Box>
             </Box>
           )
         })}
       </Box>
 
-      {/* 登録ボタン */}
+      {/* 登録ボタン：画面下部に追従する操作バー（スマホ・タブレットはボトムナビの上） */}
       <Box
-        sx={
-          isMobile
-            ? {
-                // スマホ：画面下部（ボトムナビの上）に追従する操作バー
-                position: 'sticky',
-                bottom: 'calc(64px + env(safe-area-inset-bottom) + 8px)',
-                zIndex: 2,
-                mt: 2,
-                mx: -1,
-                p: 1,
-                display: 'flex',
-                gap: 1,
-                borderRadius: 3,
-                backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                backdropFilter: 'blur(8px)',
-                boxShadow: '0 4px 20px rgba(0, 0, 0, 0.12)',
-              }
-            : { mt: 3, display: 'flex', gap: 2, justifyContent: 'flex-end' }
-        }
+        sx={{
+          position: 'sticky',
+          bottom: {
+            xs: 'calc(64px + env(safe-area-inset-bottom) + 8px)',
+            md: 16,
+          },
+          zIndex: 2,
+          mt: { xs: 2, sm: 3 },
+          mx: { xs: -1, sm: 0 },
+          p: { xs: 1, sm: 1.5 },
+          display: 'flex',
+          alignItems: 'center',
+          gap: { xs: 1, sm: 2 },
+          borderRadius: 3,
+          backgroundColor: 'rgba(255, 255, 255, 0.95)',
+          backdropFilter: 'blur(8px)',
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.12)',
+        }}
       >
-        <Button variant="outlined" onClick={onCancel} sx={isMobile ? { flex: '0 0 auto' } : undefined}>
+        {!isMobile && (
+          <Typography variant="body2" color="text.secondary" sx={{ mr: 'auto', pl: 1 }}>
+            {checkedCount} / {ocrItems.length}件を選択中
+          </Typography>
+        )}
+        <Button variant="outlined" onClick={onCancel} sx={{ flex: '0 0 auto' }}>
           キャンセル
         </Button>
         <Button
           variant="contained"
           onClick={handleSubmit}
           disabled={checkedCount === 0 || submitting}
-          sx={isMobile ? { flex: 1, fontWeight: 700 } : undefined}
+          sx={{ flex: { xs: 1, sm: '0 0 auto' }, minWidth: { sm: 180 }, fontWeight: 700 }}
         >
           {submitting ? '登録中...' : `${checkedCount}件を登録`}
         </Button>

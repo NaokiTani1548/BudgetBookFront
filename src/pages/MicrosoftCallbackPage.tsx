@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Container, Paper, Typography, Button, Box } from '@mui/material'
 import { useAuth } from '../hooks/useAuth'
 import MicrosoftLinkButton from '../components/mail/MicrosoftLinkButton'
+import AppIcon from '../components/common/AppIcon'
 
 const ERROR_MESSAGES: Record<string, string> = {
   access_denied: '連携がキャンセルされました',
@@ -30,7 +31,7 @@ export default function MicrosoftCallbackPage() {
       <Paper sx={{ p: 4, textAlign: 'center', borderRadius: 3 }}>
         {isSuccess ? (
           <>
-            <Typography variant="h3" sx={{ mb: 1 }}>✅</Typography>
+            <AppIcon name="success" size={72} sx={{ mb: 2 }} />
             <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
               Microsoftアカウントと連携しました
             </Typography>
@@ -48,7 +49,7 @@ export default function MicrosoftCallbackPage() {
           </>
         ) : (
           <>
-            <Typography variant="h3" sx={{ mb: 1 }}>⚠️</Typography>
+            <AppIcon name="warning" size={72} sx={{ mb: 2 }} />
             <Typography variant="h5" color="error" sx={{ fontWeight: 700, mb: 1 }}>
               {ERROR_MESSAGES[reason] ?? DEFAULT_ERROR_MESSAGE}
             </Typography>

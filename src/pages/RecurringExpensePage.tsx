@@ -17,6 +17,7 @@ import ConfirmDialog from '../components/common/ConfirmDialog'
 import { useNotification } from '../hooks/useNotification'
 import type { RecurringExpense, CreateRecurringExpenseRequest } from '../types/recurringExpense'
 import PageIcon from '../components/common/PageIcon'
+import { IconLabel } from '../components/common/AppIcon'
 
 export default function RecurringExpensePage() {
   const theme = useTheme()
@@ -120,7 +121,7 @@ export default function RecurringExpensePage() {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
           <Box>
             <Typography variant="body2" color="text.secondary">
-              💰 月額合計（有効分）
+              <IconLabel icon="amount" variant="plain">月額合計（有効分）</IconLabel>
             </Typography>
             <Typography variant={isMobile ? 'h5' : 'h4'} sx={{ fontWeight: 700, color: 'primary.main' }}>
               {formatCurrency(monthlyTotal)}

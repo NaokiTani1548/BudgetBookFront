@@ -17,6 +17,7 @@ import dayjs from 'dayjs'
 import type { CreateRecurringExpenseRequest } from '../../types/recurringExpense'
 import type { Category, CreateCategoryRequest } from '../../types/category'
 import CategorySelectWithCreate from '../category/CategorySelectWithCreate'
+import { IconLabel } from '../common/AppIcon'
 
 interface Props {
   categories: Category[]
@@ -66,7 +67,7 @@ export default function RecurringExpenseForm({ categories, onSubmit, onCreateCat
   return (
     <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 3, borderRadius: 3 }}>
       <Typography variant="h6" sx={{ mb: 2, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
-        🔄 定期支出を追加
+        <IconLabel icon="recurring">定期支出を追加</IconLabel>
       </Typography>
       <Box component="form" onSubmit={handleSubmit}>
         <Box

@@ -30,6 +30,7 @@ import ConfirmDialog from '../components/common/ConfirmDialog'
 import type { Expense, CreateExpenseRequest, UpdateExpenseRequest } from '../types/expense'
 import type { Income, CreateIncomeRequest, UpdateIncomeRequest } from '../types/income'
 import PageIcon from '../components/common/PageIcon'
+import AppIcon from '../components/common/AppIcon'
 
 export default function ListPage() {
   const theme = useTheme()
@@ -204,8 +205,8 @@ export default function ListPage() {
             },
           }}
         >
-          <Tab label={`💸 支出 (${isSearching ? displayedExpenses.length : expenseTotalCount})`} />
-          <Tab label={`💰 収入 (${incomeTotalCount})`} />
+          <Tab label={`支出 (${isSearching ? displayedExpenses.length : expenseTotalCount})`} icon={<AppIcon name="expense" variant="plain" size={20} sx={{ color: "inherit" }} />} iconPosition="start" sx={{ minHeight: 48 }} />
+          <Tab label={`収入 (${incomeTotalCount})`} icon={<AppIcon name="income" variant="plain" size={20} sx={{ color: "inherit" }} />} iconPosition="start" sx={{ minHeight: 48 }} />
         </Tabs>
 
         <Button

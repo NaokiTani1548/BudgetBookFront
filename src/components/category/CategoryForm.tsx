@@ -15,6 +15,7 @@ import {
 } from '@mui/material'
 import { Check } from '@mui/icons-material'
 import type { Category, CreateCategoryRequest, UpdateCategoryRequest } from '../../types/category'
+import { IconLabel } from '../common/AppIcon'
 
 // カラーパレット
 const COLOR_OPTIONS = [
@@ -76,7 +77,7 @@ function CategoryFormContent({
   return (
     <>
       <DialogTitle>
-        {category ? '🏷️ カテゴリを編集' : '🏷️ カテゴリを追加'}
+        <IconLabel icon="tag">{category ? 'カテゴリを編集' : 'カテゴリを追加'}</IconLabel>
       </DialogTitle>
       <DialogContent>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, mt: 1 }}>
@@ -97,8 +98,8 @@ function CategoryFormContent({
                 label="種類"
                 onChange={(e) => setType(e.target.value as 'EXPENSE' | 'INCOME')}
               >
-                <MenuItem value="EXPENSE">💸 支出</MenuItem>
-                <MenuItem value="INCOME">💰 収入</MenuItem>
+                <MenuItem value="EXPENSE">支出</MenuItem>
+                <MenuItem value="INCOME">収入</MenuItem>
               </Select>
             </FormControl>
           )}

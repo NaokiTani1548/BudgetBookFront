@@ -17,6 +17,7 @@ import Notification from '../components/common/Notification'
 import Loading from '../components/common/Loading'
 import type { OcrItem } from '../api/ocrApi'
 import PageIcon from '../components/common/PageIcon'
+import { IconLabel } from '../components/common/AppIcon'
 
 export default function OcrPage() {
   const theme = useTheme()
@@ -123,7 +124,7 @@ export default function OcrPage() {
           }}
         >
           <Typography variant="h6" sx={{ mb: 2, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
-            📖 使い方
+            <IconLabel icon="guide">使い方</IconLabel>
           </Typography>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
             {[
@@ -159,7 +160,7 @@ export default function OcrPage() {
 
           <Box sx={{ mt: 3, p: 2, backgroundColor: 'rgba(0,0,0,0.03)', borderRadius: 2 }}>
             <Typography variant="body2" sx={{ fontWeight: 500, mb: 1 }}>
-              💡 対応している画像
+              <IconLabel icon="tip" variant="plain" size={18}>対応している画像</IconLabel>
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.8 }}>
               レシート、PayPay・楽天Payなどの決済履歴、クレジットカード明細、銀行アプリの履歴

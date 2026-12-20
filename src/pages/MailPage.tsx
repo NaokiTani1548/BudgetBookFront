@@ -32,6 +32,7 @@ import { getToday } from '../utils/dateUtils'
 import type { OcrItem } from '../api/ocrApi'
 import type { Expense } from '../types/expense'
 import PageIcon from '../components/common/PageIcon'
+import AppIcon, { IconLabel, EmptyState } from '../components/common/AppIcon'
 
 const MAX_RANGE_DAYS = 366
 
@@ -67,8 +68,6 @@ function ExistingExpensesOnDate({
   amount: number
   range: DateRange
 }) {
-  const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const inRange = date >= range.from && date <= range.to
   const from = inRange ? range.from : date
   const to = inRange ? range.to : date
@@ -97,7 +96,7 @@ function ExistingExpensesOnDate({
       }}
     >
       <Typography variant="caption" sx={{ fontWeight: 600, display: 'block', mb: 0.5 }}>
-        📋 {dayjs(date).format('M/D')} の登録済み支出
+        <IconLabel icon="result" variant="plain" size={14}>{dayjs(date).format('M/D')} の登録済み支出</IconLabel>
         {!isLoading && (
           <Box component="span" sx={{ display: { xs: 'block', sm: 'inline' }, fontWeight: 400, color: 'text.secondary' }}>
             （{expenses.length}件 / {formatCurrency(total)}）
@@ -123,29 +122,20 @@ function ExistingExpensesOnDate({
                   alignItems: 'center',
                   gap: 1,
                   px: 1,
-                  py: { xs: 0.5, sm: 0.25 },
+                  py: 0.5,
                   borderRadius: 1,
                   backgroundColor: sameAmount ? 'rgba(237, 108, 2, 0.12)' : 'transparent',
                 }}
               >
-                {isMobile ? (
-                  // スマホ：説明と補足情報を2行に分けて省略しすぎないようにする
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography variant="caption" sx={{ display: 'block', lineHeight: 1.4, wordBreak: 'break-word' }}>
-                      {e.description || '-'}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.68rem' }}>
-                      {meta}
-                    </Typography>
-                  </Box>
-                ) : (
-                  <Typography variant="caption" sx={{ flex: 1, minWidth: 0 }} noWrap>
+                {/* 説明と補足情報を2行に分けて省略しすぎないようにする */}
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography variant="caption" sx={{ display: 'block', lineHeight: 1.4, wordBreak: 'break-word' }}>
                     {e.description || '-'}
-                    <Typography component="span" variant="caption" color="text.secondary">
-                      {' '}・{meta}
-                    </Typography>
                   </Typography>
-                )}
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.68rem' }}>
+                    {meta}
+                  </Typography>
+                </Box>
                 {sameAmount && (
                   <Chip label="同額" size="small" color="warning" sx={{ height: 18, fontSize: '0.65rem' }} />
                 )}
@@ -159,7 +149,7 @@ function ExistingExpensesOnDate({
       )}
       {isLikelyDuplicate(expenses, date, amount) && (
         <Typography variant="caption" color="warning.dark" sx={{ display: 'block', mt: 0.5 }}>
-          ⚠️ 同じ日に同じ金額の支出があります。登録済みでないか確認してください
+          <IconLabel icon="warning" variant="plain" size={14}>同じ日に同じ金額の支出があります。登録済みでないか確認してください</IconLabel>
         </Typography>
       )}
     </Box>
@@ -325,7 +315,7 @@ export default function MailPage() {
       {/* 期間指定 */}
       <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 3, borderRadius: 3 }}>
         <Typography variant="h6" sx={{ mb: 2, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
-          🗓️ 取得期間
+          <IconLabel icon="calendar">取得期間</IconLabel>
         </Typography>
         <Box
           sx={{
@@ -374,12 +364,14 @@ export default function MailPage() {
 
       {/* 取得中 */}
       {fetching && (
-        <Paper sx={{ p: 4, mb: 3, borderRadius: 3, textAlign: 'center' }}>
-          <CircularProgress sx={{ mb: 2 }} />
-          <Typography>メールを取得しています...</Typography>
-          <Typography variant="caption" color="text.secondary">
-            サーバーの起動直後は数十秒かかることがあります
-          </Typography>
+        <Paper sx={{ p: 4, mb: 3, borderRadius: 3 }}>
+          <Loading
+            message="メールを取得しています"
+            subMessage="サーバーの起動直後は数十秒かかることがあります"
+            minHeight={0}
+          >
+            <AppIcon name="mail" size={44} />
+          </Loading>
         </Paper>
       )}
 
@@ -403,9 +395,7 @@ export default function MailPage() {
       {/* 結果 */}
       {candidates && candidates.length === 0 && (
         <Paper sx={{ p: 4, mb: 3, borderRadius: 3, textAlign: 'center' }}>
-          <Typography color="text.secondary">
-            📭 該当するご利用通知メールはありませんでした
-          </Typography>
+          <EmptyState message="該当するご利用通知メールはありませんでした" />
         </Paper>
       )}
 
@@ -429,7 +419,7 @@ export default function MailPage() {
             onSubmit={handleSubmit}
             onCancel={handleCancel}
             submitting={submitting}
-            title="💳 ご利用明細"
+            title="ご利用明細"
             initialChecked={(item) =>
               !isLikelyDuplicate(existingAtFetch, item.expenseDate, item.amount)
             }
@@ -460,7 +450,7 @@ export default function MailPage() {
           }}
         >
           <Typography variant="h6" sx={{ mb: 2, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
-            📖 使い方
+            <IconLabel icon="guide">使い方</IconLabel>
           </Typography>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
             {[
@@ -497,7 +487,7 @@ export default function MailPage() {
           {!notLinked && (
             <Box sx={{ mt: 3, p: 2, backgroundColor: 'rgba(0,0,0,0.03)', borderRadius: 2 }}>
               <Typography variant="body2" sx={{ fontWeight: 500, mb: 1.5 }}>
-                🔗 Microsoftアカウント連携
+                <IconLabel icon="link" variant="plain" size={18}>Microsoftアカウント連携</IconLabel>
               </Typography>
               <MicrosoftLinkButton fullWidth={isMobile} />
             </Box>
