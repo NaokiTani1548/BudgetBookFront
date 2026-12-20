@@ -12,15 +12,24 @@ import {
   MenuItem,
   IconButton,
   Alert,
+  Chip,
   useMediaQuery,
   useTheme,
 } from '@mui/material'
 import { Close, Save, Edit } from '@mui/icons-material'
+import dayjs from 'dayjs'
 import type { OcrItem } from '../../api/ocrApi'
 import type { Category, CreateCategoryRequest } from '../../types/category'
 import CategorySelectWithCreate from '../category/CategorySelectWithCreate'
 
 const VALID_PAYMENT_METHODS = ['CASH', 'CREDIT_CARD']
+const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
+
+/** 2026-12-21 → 12/21(月) */
+const formatShortDate = (date: string) => {
+  const d = dayjs(date)
+  return d.isValid() ? `${d.format('M/D')}(${WEEKDAYS[d.day()]})` : date
+}
 
 export interface OcrItemWithMeta extends OcrItem {
   id: string
@@ -201,140 +210,258 @@ export default function OcrResultList({
       </Box>
 
       {/* アイテムリスト */}
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        {ocrItems.map((item) => (
-          <Box
-            key={item.id}
-            sx={{
-              p: 2,
-              borderRadius: 2,
-              border: '1px solid',
-              borderColor: item.checked
-                ? item.categoryId
-                  ? 'primary.light'
-                  : 'warning.main'
-                : 'divider',
-              backgroundColor: item.checked ? 'rgba(232, 106, 51, 0.03)' : 'transparent',
-              opacity: item.checked ? 1 : 0.6,
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
-              <Checkbox
-                checked={item.checked}
-                onChange={() => handleToggle(item.id)}
-                sx={{ mt: -0.5 }}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1.5, sm: 2 } }}>
+        {ocrItems.map((item) => {
+          const editForm = (
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+                gap: 1.5,
+              }}
+            >
+              <TextField
+                label="説明"
+                value={item.description}
+                onChange={(e) => handleChangeDescription(item.id, e.target.value)}
+                size="small"
+                fullWidth
               />
-              <Box sx={{ flex: 1 }}>
-                {item.isEditing ? (
-                  <Box
+              <TextField
+                label="金額"
+                type="number"
+                value={item.amount}
+                onChange={(e) => handleChangeAmount(item.id, Number(e.target.value))}
+                size="small"
+                fullWidth
+                slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+              />
+              <TextField
+                label="日付"
+                type="date"
+                value={item.expenseDate}
+                onChange={(e) => handleChangeDate(item.id, e.target.value)}
+                size="small"
+                fullWidth
+              />
+              <FormControl size="small" fullWidth>
+                <InputLabel>支払方法</InputLabel>
+                <Select
+                  value={item.paymentMethod}
+                  label="支払方法"
+                  onChange={(e) => handleChangePaymentMethod(item.id, e.target.value)}
+                >
+                  <MenuItem value="CASH">現金</MenuItem>
+                  <MenuItem value="CREDIT_CARD">クレカ</MenuItem>
+                </Select>
+              </FormControl>
+              <CategorySelectWithCreate
+                categories={categories}
+                value={item.categoryId}
+                onChange={(value) => handleChangeCategoryId(item.id, value)}
+                onCreateCategory={onCreateCategory}
+                type="EXPENSE"
+                size="small"
+                fullWidth
+              />
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <Button
+                  size="small"
+                  variant={isMobile ? 'contained' : 'text'}
+                  fullWidth={isMobile}
+                  onClick={() => handleToggleEdit(item.id)}
+                  startIcon={<Save />}
+                >
+                  完了
+                </Button>
+              </Box>
+            </Box>
+          )
+
+          const categorySelect = (
+            <CategorySelectWithCreate
+              categories={categories}
+              value={item.categoryId}
+              onChange={(value) => handleChangeCategoryId(item.id, value)}
+              onCreateCategory={onCreateCategory}
+              type="EXPENSE"
+              size="small"
+              fullWidth
+              label="カテゴリを選択"
+            />
+          )
+
+          const cardSx = {
+            borderRadius: 2,
+            border: '1px solid',
+            borderColor: item.checked
+              ? item.categoryId
+                ? 'primary.light'
+                : 'warning.main'
+              : 'divider',
+            backgroundColor: item.checked ? 'rgba(232, 106, 51, 0.03)' : 'transparent',
+            opacity: item.checked ? 1 : 0.6,
+            transition: 'opacity 0.2s, border-color 0.2s',
+          }
+
+          // スマホ：縦積みのカードレイアウト
+          if (isMobile) {
+            return (
+              <Box key={item.id} sx={{ ...cardSx, p: 1.5 }}>
+                {/* 1段目：チェック・説明・編集 */}
+                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5 }}>
+                  <Checkbox
+                    checked={item.checked}
+                    onChange={() => handleToggle(item.id)}
+                    size="small"
+                    sx={{ p: 0.5, ml: -0.5 }}
+                  />
+                  <Typography
+                    variant="body2"
                     sx={{
-                      display: 'grid',
-                      gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-                      gap: 1.5,
+                      flex: 1,
+                      minWidth: 0,
+                      fontWeight: 600,
+                      pt: 0.5,
+                      lineHeight: 1.4,
+                      wordBreak: 'break-word',
                     }}
                   >
-                    <TextField
-                      label="説明"
-                      value={item.description}
-                      onChange={(e) => handleChangeDescription(item.id, e.target.value)}
-                      size="small"
-                      fullWidth
-                    />
-                    <TextField
-                      label="金額"
-                      type="number"
-                      value={item.amount}
-                      onChange={(e) => handleChangeAmount(item.id, Number(e.target.value))}
-                      size="small"
-                      fullWidth
-                    />
-                    <TextField
-                      label="日付"
-                      type="date"
-                      value={item.expenseDate}
-                      onChange={(e) => handleChangeDate(item.id, e.target.value)}
-                      size="small"
-                      fullWidth
-                    />
-                    <FormControl size="small" fullWidth>
-                      <InputLabel>支払方法</InputLabel>
-                      <Select
-                        value={item.paymentMethod}
-                        label="支払方法"
-                        onChange={(e) => handleChangePaymentMethod(item.id, e.target.value)}
-                      >
-                        <MenuItem value="CASH">現金</MenuItem>
-                        <MenuItem value="CREDIT_CARD">クレカ</MenuItem>
-                      </Select>
-                    </FormControl>
-                    <CategorySelectWithCreate
-                      categories={categories}
-                      value={item.categoryId}
-                      onChange={(value) => handleChangeCategoryId(item.id, value)}
-                      onCreateCategory={onCreateCategory}
-                      type="EXPENSE"
-                      size="small"
-                      fullWidth
-                    />
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                      <Button
-                        size="small"
-                        onClick={() => handleToggleEdit(item.id)}
-                        startIcon={<Save />}
-                      >
-                        完了
-                      </Button>
-                    </Box>
-                  </Box>
+                    {item.description || '（説明なし）'}
+                  </Typography>
+                  <IconButton
+                    size="small"
+                    onClick={() => handleToggleEdit(item.id)}
+                    color={item.isEditing ? 'primary' : 'default'}
+                    sx={{ mt: -0.25, mr: -0.5 }}
+                  >
+                    {item.isEditing ? <Close fontSize="small" /> : <Edit fontSize="small" />}
+                  </IconButton>
+                </Box>
+
+                {item.isEditing ? (
+                  <Box sx={{ mt: 1.5 }}>{editForm}</Box>
                 ) : (
                   <>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-                      <Box>
-                        <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                          {item.description}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {item.expenseDate} ・ {item.paymentMethod === 'CASH' ? '現金' : 'クレカ'}
-                        </Typography>
-                      </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="h6" sx={{ color: 'error.main', fontWeight: 700 }}>
-                          {formatCurrency(item.amount)}
-                        </Typography>
-                        <IconButton size="small" onClick={() => handleToggleEdit(item.id)}>
-                          <Edit fontSize="small" />
-                        </IconButton>
-                      </Box>
+                    {/* 2段目：日付・支払方法・金額 */}
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.75,
+                        mt: 0.75,
+                        mb: 1.25,
+                        pl: 4,
+                      }}
+                    >
+                      <Typography variant="caption" color="text.secondary">
+                        {formatShortDate(item.expenseDate)}
+                      </Typography>
+                      <Chip
+                        label={item.paymentMethod === 'CASH' ? '💵 現金' : '💳 クレカ'}
+                        size="small"
+                        sx={{
+                          height: 20,
+                          fontSize: '0.68rem',
+                          backgroundColor:
+                            item.paymentMethod === 'CASH'
+                              ? 'rgba(129, 199, 132, 0.2)'
+                              : 'rgba(244, 162, 97, 0.2)',
+                        }}
+                      />
+                      <Typography
+                        sx={{
+                          ml: 'auto',
+                          color: 'error.main',
+                          fontWeight: 700,
+                          fontSize: '1.15rem',
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        {formatCurrency(item.amount)}
+                      </Typography>
                     </Box>
-                    <CategorySelectWithCreate
-                      categories={categories}
-                      value={item.categoryId}
-                      onChange={(value) => handleChangeCategoryId(item.id, value)}
-                      onCreateCategory={onCreateCategory}
-                      type="EXPENSE"
-                      size="small"
-                      fullWidth
-                      label="カテゴリを選択"
-                    />
+                    {categorySelect}
                   </>
                 )}
                 {renderItemExtra?.(item)}
               </Box>
+            )
+          }
+
+          // PC：従来のレイアウト
+          return (
+            <Box key={item.id} sx={{ ...cardSx, p: 2 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                <Checkbox
+                  checked={item.checked}
+                  onChange={() => handleToggle(item.id)}
+                  sx={{ mt: -0.5 }}
+                />
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  {item.isEditing ? (
+                    editForm
+                  ) : (
+                    <>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+                        <Box>
+                          <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                            {item.description}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {item.expenseDate} ・ {item.paymentMethod === 'CASH' ? '現金' : 'クレカ'}
+                          </Typography>
+                        </Box>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Typography variant="h6" sx={{ color: 'error.main', fontWeight: 700 }}>
+                            {formatCurrency(item.amount)}
+                          </Typography>
+                          <IconButton size="small" onClick={() => handleToggleEdit(item.id)}>
+                            <Edit fontSize="small" />
+                          </IconButton>
+                        </Box>
+                      </Box>
+                      {categorySelect}
+                    </>
+                  )}
+                  {renderItemExtra?.(item)}
+                </Box>
+              </Box>
             </Box>
-          </Box>
-        ))}
+          )
+        })}
       </Box>
 
       {/* 登録ボタン */}
-      <Box sx={{ mt: 3, display: 'flex', gap: 2, justifyContent: 'flex-end', flexDirection: { xs: 'column', sm: 'row' } }}>
-        <Button variant="outlined" onClick={onCancel} fullWidth={isMobile}>
+      <Box
+        sx={
+          isMobile
+            ? {
+                // スマホ：画面下部（ボトムナビの上）に追従する操作バー
+                position: 'sticky',
+                bottom: 'calc(64px + env(safe-area-inset-bottom) + 8px)',
+                zIndex: 2,
+                mt: 2,
+                mx: -1,
+                p: 1,
+                display: 'flex',
+                gap: 1,
+                borderRadius: 3,
+                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                backdropFilter: 'blur(8px)',
+                boxShadow: '0 4px 20px rgba(0, 0, 0, 0.12)',
+              }
+            : { mt: 3, display: 'flex', gap: 2, justifyContent: 'flex-end' }
+        }
+      >
+        <Button variant="outlined" onClick={onCancel} sx={isMobile ? { flex: '0 0 auto' } : undefined}>
           キャンセル
         </Button>
         <Button
           variant="contained"
           onClick={handleSubmit}
           disabled={checkedCount === 0 || submitting}
-          fullWidth={isMobile}
+          sx={isMobile ? { flex: 1, fontWeight: 700 } : undefined}
         >
           {submitting ? '登録中...' : `${checkedCount}件を登録`}
         </Button>

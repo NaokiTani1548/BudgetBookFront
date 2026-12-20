@@ -42,6 +42,7 @@ import { recurringExpenseApi } from '../api/recurringExpenseApi'
 import { queryKeys } from '../lib/queryClient'
 import Loading from '../components/common/Loading'
 import { useCategories } from '../hooks/useCategories'
+import PageIcon from '../components/common/PageIcon'
 
 ChartJS.register(
   CategoryScale,
@@ -284,6 +285,7 @@ export default function StatisticsPage() {
       {/* Header */}
       <Box sx={{ mb: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+          <PageIcon name="statistics" size={isMobile ? 32 : 40} sx={{ mr: 0.5 }} />
           <IconButton onClick={() => setYear(year - 1)}>
             <ChevronLeft />
           </IconButton>

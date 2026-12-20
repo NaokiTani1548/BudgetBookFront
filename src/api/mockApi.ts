@@ -53,6 +53,7 @@ export const mockExpenseApi = {
       if (params.to && e.expenseDate > params.to) return false
       if (params.categoryId && e.categoryId !== params.categoryId) return false
       if (params.keyword && !(e.description || '').includes(params.keyword)) return false
+      if (params.paymentMethod && e.paymentMethod !== params.paymentMethod) return false
       return true
     })
   },

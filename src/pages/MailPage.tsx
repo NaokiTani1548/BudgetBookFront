@@ -31,6 +31,7 @@ import Loading from '../components/common/Loading'
 import { getToday } from '../utils/dateUtils'
 import type { OcrItem } from '../api/ocrApi'
 import type { Expense } from '../types/expense'
+import PageIcon from '../components/common/PageIcon'
 
 const MAX_RANGE_DAYS = 366
 
@@ -66,6 +67,8 @@ function ExistingExpensesOnDate({
   amount: number
   range: DateRange
 }) {
+  const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const inRange = date >= range.from && date <= range.to
   const from = inRange ? range.from : date
   const to = inRange ? range.to : date
@@ -95,7 +98,11 @@ function ExistingExpensesOnDate({
     >
       <Typography variant="caption" sx={{ fontWeight: 600, display: 'block', mb: 0.5 }}>
         📋 {dayjs(date).format('M/D')} の登録済み支出
-        {!isLoading && `（${expenses.length}件 / ${formatCurrency(total)}）`}
+        {!isLoading && (
+          <Box component="span" sx={{ display: { xs: 'block', sm: 'inline' }, fontWeight: 400, color: 'text.secondary' }}>
+            （{expenses.length}件 / {formatCurrency(total)}）
+          </Box>
+        )}
       </Typography>
       {isLoading ? (
         <CircularProgress size={16} />
@@ -107,6 +114,7 @@ function ExistingExpensesOnDate({
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
           {expenses.map((e) => {
             const sameAmount = e.amount === amount
+            const meta = `${e.categoryName || '未分類'}・${e.paymentMethod === 'CASH' ? '現金' : 'クレカ'}`
             return (
               <Box
                 key={e.id}
@@ -115,21 +123,33 @@ function ExistingExpensesOnDate({
                   alignItems: 'center',
                   gap: 1,
                   px: 1,
-                  py: 0.25,
+                  py: { xs: 0.5, sm: 0.25 },
                   borderRadius: 1,
                   backgroundColor: sameAmount ? 'rgba(237, 108, 2, 0.12)' : 'transparent',
                 }}
               >
-                <Typography variant="caption" sx={{ flex: 1, minWidth: 0 }} noWrap>
-                  {e.description || '-'}
-                  <Typography component="span" variant="caption" color="text.secondary">
-                    {' '}・{e.categoryName || '未分類'}・{e.paymentMethod === 'CASH' ? '現金' : 'クレカ'}
+                {isMobile ? (
+                  // スマホ：説明と補足情報を2行に分けて省略しすぎないようにする
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography variant="caption" sx={{ display: 'block', lineHeight: 1.4, wordBreak: 'break-word' }}>
+                      {e.description || '-'}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.68rem' }}>
+                      {meta}
+                    </Typography>
+                  </Box>
+                ) : (
+                  <Typography variant="caption" sx={{ flex: 1, minWidth: 0 }} noWrap>
+                    {e.description || '-'}
+                    <Typography component="span" variant="caption" color="text.secondary">
+                      {' '}・{meta}
+                    </Typography>
                   </Typography>
-                </Typography>
+                )}
                 {sameAmount && (
                   <Chip label="同額" size="small" color="warning" sx={{ height: 18, fontSize: '0.65rem' }} />
                 )}
-                <Typography variant="caption" sx={{ fontWeight: 600, color: 'error.main' }}>
+                <Typography variant="caption" sx={{ fontWeight: 600, color: 'error.main', whiteSpace: 'nowrap' }}>
                   {formatCurrency(e.amount)}
                 </Typography>
               </Box>
@@ -290,9 +310,10 @@ export default function MailPage() {
         <Typography
           variant={isMobile ? 'h5' : 'h4'}
           component="h1"
-          sx={{ fontWeight: 700, color: 'primary.main' }}
+          sx={{ fontWeight: 700, color: 'primary.main', display: 'flex', alignItems: 'center', gap: 1.5 }}
         >
-          📧 メール読み取り
+          <PageIcon name="mail" size={isMobile ? 32 : 40} />
+          メール読み取り
         </Typography>
         <Typography variant="body2" color="text.secondary">
           三井住友カードの「ご利用のお知らせ」メールから支出を登録します

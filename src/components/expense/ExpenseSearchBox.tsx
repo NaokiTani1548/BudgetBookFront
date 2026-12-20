@@ -12,6 +12,8 @@ import {
   IconButton,
   Collapse,
   Chip,
+  ToggleButton,
+  ToggleButtonGroup,
   useMediaQuery,
   useTheme,
 } from '@mui/material'
@@ -41,10 +43,11 @@ export default function ExpenseSearchBox({
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [categoryId, setCategoryId] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState('')
   const [showFilters, setShowFilters] = useState(false)
 
   const handleSearch = () => {
-    onSearch({ keyword, from, to, categoryId })
+    onSearch({ keyword, from, to, categoryId, paymentMethod })
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -58,11 +61,12 @@ export default function ExpenseSearchBox({
     setFrom('')
     setTo('')
     setCategoryId('')
+    setPaymentMethod('')
     setShowFilters(false)
     onClear()
   }
 
-  const hasActiveFilters = from || to || categoryId
+  const hasActiveFilters = from || to || categoryId || paymentMethod
 
   return (
     <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 3, borderRadius: 3 }}>
@@ -143,6 +147,24 @@ export default function ExpenseSearchBox({
               ))}
             </Select>
           </FormControl>
+          <Box sx={{ gridColumn: '1 / -1' }}>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+              支払方法
+            </Typography>
+            <ToggleButtonGroup
+              value={paymentMethod}
+              exclusive
+              onChange={(_, value: string | null) => {
+                if (value !== null) setPaymentMethod(value)
+              }}
+              size="small"
+              fullWidth={isMobile}
+            >
+              <ToggleButton value="">すべて</ToggleButton>
+              <ToggleButton value="CASH">💵 現金</ToggleButton>
+              <ToggleButton value="CREDIT_CARD">💳 クレカ</ToggleButton>
+            </ToggleButtonGroup>
+          </Box>
         </Box>
       </Collapse>
 
@@ -166,6 +188,13 @@ export default function ExpenseSearchBox({
           {categoryId && (
             <Chip
               label={`カテゴリ: ${categories.find((c) => c.id === categoryId)?.name || ''}`}
+              size="small"
+              variant="outlined"
+            />
+          )}
+          {paymentMethod && (
+            <Chip
+              label={`支払方法: ${paymentMethod === 'CASH' ? '現金' : 'クレカ'}`}
               size="small"
               variant="outlined"
             />

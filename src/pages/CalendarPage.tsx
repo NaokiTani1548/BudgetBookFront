@@ -12,6 +12,7 @@ import MonthCalendar from '../components/calendar/MonthCalendar'
 import BalanceSummary from '../components/common/BalanceSummary'
 import ExpenseByCategoryChart from '../components/chart/ExpenseByCategoryChart'
 import Loading from '../components/common/Loading'
+import PageIcon from '../components/common/PageIcon'
 
 export default function CalendarPage() {
   const navigate = useNavigate()
@@ -85,9 +86,10 @@ export default function CalendarPage() {
         <Typography
           variant={isMobile ? 'h5' : 'h4'}
           component="h1"
-          sx={{ fontWeight: 700, color: 'primary.main' }}
+          sx={{ fontWeight: 700, color: 'primary.main', display: 'flex', alignItems: 'center', gap: 1.5 }}
         >
-          📅 カレンダー
+          <PageIcon name="calendar" size={isMobile ? 32 : 40} />
+          カレンダー
         </Typography>
         {!isMobile && (
           <Typography variant="body2" color="text.secondary">

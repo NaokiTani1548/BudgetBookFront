@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import {
   ThemeProvider,
   CssBaseline,
@@ -18,18 +18,12 @@ import {
   MenuItem,
   Avatar,
   ListItemIcon,
+  Paper,
+  BottomNavigation,
+  BottomNavigationAction,
+  useMediaQuery,
 } from '@mui/material'
-import {
-  Menu as MenuIcon,
-  List as ListIcon,
-  CalendarMonth,
-  Category,
-  Repeat,
-  Logout,
-  CameraAlt,
-  BarChart,
-  Email,
-} from '@mui/icons-material'
+import { Menu as MenuIcon, Logout, GridViewRounded } from '@mui/icons-material'
 import { Link as RouterLink } from 'react-router-dom'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
@@ -49,24 +43,208 @@ import OcrPage from './pages/OcrPage'
 import StatisticsPage from './pages/StatisticsPage'
 import MailPage from './pages/MailPage'
 import MicrosoftCallbackPage from './pages/MicrosoftCallbackPage'
+import PageIcon, { type PageIconName } from './components/common/PageIcon'
 
 const DRAWER_WIDTH = 260
 
-const menuItems = [
-  { path: '/calendar', label: 'カレンダー', icon: <CalendarMonth />, emoji: '📅' },
-  { path: '/list', label: '収支リスト', icon: <ListIcon />, emoji: '📋' },
-  { path: '/ocr', label: 'レシート読取', icon: <CameraAlt />, emoji: '📸' },
-  { path: '/mail', label: 'メール読取', icon: <Email />, emoji: '📧' },
-  { path: '/recurring', label: '定期支出', icon: <Repeat />, emoji: '🔄' },
-  { path: '/categories', label: 'カテゴリ', icon: <Category />, emoji: '🏷️' },
-  { path: '/statistics', label: '統計', icon: <BarChart />, emoji: '📊' },
+/** スマホ用ボトムナビゲーションの高さ（safe-area を除く） */
+const BOTTOM_NAV_HEIGHT = 64
+
+interface MenuItemDef {
+  path: string
+  label: string
+  shortLabel: string
+  icon: PageIconName
+  /** スマホのボトムナビに直接表示するか（false は「その他」に入る） */
+  primary: boolean
+}
+
+const menuItems: MenuItemDef[] = [
+  { path: '/calendar', label: 'カレンダー', shortLabel: 'カレンダー', icon: 'calendar', primary: true },
+  { path: '/list', label: '収支リスト', shortLabel: 'リスト', icon: 'list', primary: true },
+  { path: '/ocr', label: 'レシート読取', shortLabel: 'レシート', icon: 'ocr', primary: true },
+  { path: '/statistics', label: '統計', shortLabel: '統計', icon: 'statistics', primary: true },
+  { path: '/mail', label: 'メール読取', shortLabel: 'メール', icon: 'mail', primary: false },
+  { path: '/recurring', label: '定期支出', shortLabel: '定期支出', icon: 'recurring', primary: false },
+  { path: '/categories', label: 'カテゴリ', shortLabel: 'カテゴリ', icon: 'category', primary: false },
 ]
+
+const isPathActive = (pathname: string, path: string) =>
+  pathname === path || (path === '/calendar' && pathname.startsWith('/day/'))
+
+const MORE_VALUE = '__more__'
+
+/** スマホ用：画面下部のタブバー＋「その他」シート */
+function MobileBottomNav() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [moreOpen, setMoreOpen] = useState(false)
+
+  const primaryItems = menuItems.filter((m) => m.primary)
+  const moreItems = menuItems.filter((m) => !m.primary)
+  const activePrimary = primaryItems.find((m) => isPathActive(location.pathname, m.path))
+  const activeMore = moreItems.find((m) => isPathActive(location.pathname, m.path))
+  const value = activePrimary?.path ?? (activeMore || moreOpen ? MORE_VALUE : false)
+
+  return (
+    <>
+      <Paper
+        elevation={0}
+        sx={{
+          position: 'fixed',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: (theme) => theme.zIndex.drawer + 2,
+          borderTop: '1px solid',
+          borderColor: 'divider',
+          backgroundColor: 'rgba(255, 255, 255, 0.92)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          pb: 'env(safe-area-inset-bottom)',
+        }}
+      >
+        <BottomNavigation
+          showLabels
+          value={value}
+          onChange={(_, newValue: string) => {
+            if (newValue === MORE_VALUE) {
+              setMoreOpen((open) => !open)
+              return
+            }
+            setMoreOpen(false)
+            navigate(newValue)
+          }}
+          sx={{
+            height: BOTTOM_NAV_HEIGHT,
+            backgroundColor: 'transparent',
+            '& .MuiBottomNavigationAction-root': {
+              minWidth: 0,
+              px: 0.5,
+              gap: 0.25,
+              color: 'text.secondary',
+            },
+            '& .MuiBottomNavigationAction-label': {
+              fontSize: '0.68rem',
+              fontWeight: 500,
+              '&.Mui-selected': { fontSize: '0.7rem', fontWeight: 700 },
+            },
+            '& .Mui-selected': { color: 'primary.dark' },
+          }}
+        >
+          {primaryItems.map((item) => {
+            const active = value === item.path
+            return (
+              <BottomNavigationAction
+                key={item.path}
+                value={item.path}
+                label={item.shortLabel}
+                icon={
+                  <PageIcon
+                    name={item.icon}
+                    size={28}
+                    muted={!active}
+                    sx={active ? { transform: 'translateY(-2px) scale(1.08)' } : undefined}
+                  />
+                }
+              />
+            )
+          })}
+          <BottomNavigationAction
+            value={MORE_VALUE}
+            label={activeMore ? activeMore.shortLabel : 'その他'}
+            icon={
+              activeMore ? (
+                <PageIcon name={activeMore.icon} size={28} />
+              ) : (
+                <Box
+                  sx={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: '9px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: moreOpen ? 'primary.main' : 'rgba(0,0,0,0.08)',
+                    color: moreOpen ? 'white' : 'text.secondary',
+                    transition: 'background-color 0.2s',
+                  }}
+                >
+                  <GridViewRounded sx={{ fontSize: 18 }} />
+                </Box>
+              )
+            }
+          />
+        </BottomNavigation>
+      </Paper>
+
+      {/* 「その他」のボトムシート */}
+      <Drawer
+        anchor="bottom"
+        open={moreOpen}
+        onClose={() => setMoreOpen(false)}
+        sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
+        slotProps={{
+          paper: {
+            sx: {
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              pb: `calc(${BOTTOM_NAV_HEIGHT}px + env(safe-area-inset-bottom) + 16px)`,
+            },
+          },
+        }}
+      >
+        <Box sx={{ display: 'flex', justifyContent: 'center', pt: 1, pb: 1.5 }}>
+          <Box sx={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'divider' }} />
+        </Box>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 1,
+            px: 2,
+          }}
+        >
+          {moreItems.map((item) => {
+            const active = isPathActive(location.pathname, item.path)
+            return (
+              <Box
+                key={item.path}
+                component={RouterLink}
+                to={item.path}
+                onClick={() => setMoreOpen(false)}
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 1,
+                  py: 1.5,
+                  borderRadius: 3,
+                  textDecoration: 'none',
+                  color: active ? 'primary.dark' : 'text.primary',
+                  backgroundColor: active ? 'rgba(93, 156, 89, 0.1)' : 'transparent',
+                  '&:active': { backgroundColor: 'rgba(93, 156, 89, 0.15)' },
+                }}
+              >
+                <PageIcon name={item.icon} size={48} />
+                <Typography variant="caption" sx={{ fontWeight: active ? 700 : 500 }}>
+                  {item.label}
+                </Typography>
+              </Box>
+            )
+          })}
+        </Box>
+      </Drawer>
+    </>
+  )
+}
 
 function Navigation() {
   const { user, logout, isAuthenticated } = useAuth()
   const location = useLocation()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'))
 
   const handleDrawerToggle = () => {
     setDrawerOpen(!drawerOpen)
@@ -100,14 +278,16 @@ function Navigation() {
         }}
       >
         <Toolbar>
-          <IconButton
-            color="inherit"
-            edge="start"
-            onClick={handleDrawerToggle}
-            sx={{ mr: 2 }}
-          >
-            <MenuIcon />
-          </IconButton>
+          {!isMobile && (
+            <IconButton
+              color="inherit"
+              edge="start"
+              onClick={handleDrawerToggle}
+              sx={{ mr: 2 }}
+            >
+              <MenuIcon />
+            </IconButton>
+          )}
 
           {/* ロゴ */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexGrow: 1 }}>
@@ -186,10 +366,12 @@ function Navigation() {
         </Toolbar>
       </AppBar>
 
-      {/* Drawer */}
+      {isMobile && <MobileBottomNav />}
+
+      {/* Drawer（PC・タブレット用） */}
       <Drawer
         variant="temporary"
-        open={drawerOpen}
+        open={drawerOpen && !isMobile}
         onClose={handleDrawerToggle}
         ModalProps={{
           keepMounted: true,
@@ -212,7 +394,7 @@ function Navigation() {
 
           <List sx={{ px: 1 }}>
             {menuItems.map((item) => {
-              const isSelected = location.pathname === item.path
+              const isSelected = isPathActive(location.pathname, item.path)
               return (
                 <ListItem key={item.path} disablePadding sx={{ mb: 0.5 }}>
                   <ListItemButton
@@ -238,16 +420,7 @@ function Navigation() {
                       },
                     }}
                   >
-                    <Box
-                      sx={{
-                        fontSize: '1.3rem',
-                        mr: 2,
-                        display: 'flex',
-                        alignItems: 'center',
-                      }}
-                    >
-                      {item.emoji}
-                    </Box>
+                    <PageIcon name={item.icon} size={30} sx={{ mr: 2 }} />
                     <ListItemText
                       primary={item.label}
                       slotProps={{
@@ -269,6 +442,7 @@ function Navigation() {
 
 function AppContent() {
   const { isAuthenticated } = useAuth()
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'))
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', backgroundColor: 'background.default' }}>
@@ -278,7 +452,10 @@ function AppContent() {
         sx={{
           flexGrow: 1,
           pt: isAuthenticated ? 10 : 0,
-          pb: 4,
+          pb:
+            isAuthenticated && isMobile
+              ? `calc(${BOTTOM_NAV_HEIGHT}px + env(safe-area-inset-bottom) + 24px)`
+              : 4,
           minHeight: '100vh',
         }}
       >
@@ -366,6 +543,12 @@ function AppContent() {
   )
 }
 
+/** 開発用ツール。スマホ幅ではボトムナビと重なるため表示しない */
+function DevTools() {
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'))
+  return isMobile ? null : <ReactQueryDevtools initialIsOpen={false} />
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -376,8 +559,8 @@ export default function App() {
             <AppContent />
           </BrowserRouter>
         </AuthProvider>
+        <DevTools />
       </ThemeProvider>
-      <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   )
 }

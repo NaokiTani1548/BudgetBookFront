@@ -18,6 +18,7 @@ import Notification from '../components/common/Notification'
 import ConfirmDialog from '../components/common/ConfirmDialog'
 import { useNotification } from '../hooks/useNotification'
 import type { Category, CreateCategoryRequest, UpdateCategoryRequest } from '../types/category'
+import PageIcon from '../components/common/PageIcon'
 
 export default function CategoryPage() {
   const theme = useTheme()
@@ -100,9 +101,10 @@ export default function CategoryPage() {
           <Typography
             variant={isMobile ? 'h5' : 'h4'}
             component="h1"
-            sx={{ fontWeight: 700, color: 'primary.main' }}
+            sx={{ fontWeight: 700, color: 'primary.main', display: 'flex', alignItems: 'center', gap: 1.5 }}
           >
-            🏷️ カテゴリ
+            <PageIcon name="category" size={isMobile ? 32 : 40} />
+            カテゴリ
           </Typography>
           <Typography variant="body2" color="text.secondary">
             収支のカテゴリを管理します

@@ -16,6 +16,7 @@ import Notification from '../components/common/Notification'
 import ConfirmDialog from '../components/common/ConfirmDialog'
 import { useNotification } from '../hooks/useNotification'
 import type { RecurringExpense, CreateRecurringExpenseRequest } from '../types/recurringExpense'
+import PageIcon from '../components/common/PageIcon'
 
 export default function RecurringExpensePage() {
   const theme = useTheme()
@@ -96,9 +97,10 @@ export default function RecurringExpensePage() {
         <Typography
           variant={isMobile ? 'h5' : 'h4'}
           component="h1"
-          sx={{ fontWeight: 700, color: 'primary.main' }}
+          sx={{ fontWeight: 700, color: 'primary.main', display: 'flex', alignItems: 'center', gap: 1.5 }}
         >
-          🔄 定期支出
+          <PageIcon name="recurring" size={isMobile ? 32 : 40} />
+          定期支出
         </Typography>
         <Typography variant="body2" color="text.secondary">
           毎月の固定費を管理します

@@ -9,6 +9,7 @@ export interface ExpenseSearchParams {
   to?: string
   categoryId?: string
   keyword?: string
+  paymentMethod?: string
 }
 
 const realApi = {
@@ -37,11 +38,15 @@ const realApi = {
     if (params.to) cleanParams.to = params.to
     if (params.categoryId) cleanParams.categoryId = params.categoryId
     if (params.keyword) cleanParams.keyword = params.keyword
+    if (params.paymentMethod) cleanParams.paymentMethod = params.paymentMethod
 
     const response = await client.get<Expense[]>('/expenses/search', {
       params: cleanParams,
     })
-    return response.data
+    // バックエンドが paymentMethod 未対応でも絞り込めるようクライアント側でもフィルタ
+    return params.paymentMethod
+      ? response.data.filter((e) => e.paymentMethod === params.paymentMethod)
+      : response.data
   },
 
   getById: async (id: string): Promise<Expense> => {
