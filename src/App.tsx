@@ -22,6 +22,7 @@ import {
   BottomNavigation,
   BottomNavigationAction,
   useMediaQuery,
+  useScrollTrigger,
 } from '@mui/material'
 import { Menu as MenuIcon, Logout, GridViewRounded } from '@mui/icons-material'
 import { Link as RouterLink } from 'react-router-dom'
@@ -245,6 +246,7 @@ function Navigation() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
+  const scrolled = useScrollTrigger({ disableHysteresis: true, threshold: 4 })
 
   const handleDrawerToggle = () => {
     setDrawerOpen(!drawerOpen)
@@ -269,44 +271,66 @@ function Navigation() {
 
   return (
     <>
-      {/* AppBar */}
+      {/* AppBar：背景色になじむすりガラス風。スクロールすると境界線と影が出る */}
       <AppBar
         position="fixed"
+        elevation={0}
         sx={{
           zIndex: (theme) => theme.zIndex.drawer + 1,
-          background: 'linear-gradient(135deg, #5D9C59 0%, #7CB87A 100%)',
+          borderRadius: 0,
+          color: 'text.primary',
+          backgroundColor: scrolled ? 'rgba(255, 252, 248, 0.82)' : 'rgba(255, 248, 240, 0.6)',
+          backdropFilter: 'saturate(180%) blur(16px)',
+          WebkitBackdropFilter: 'saturate(180%) blur(16px)',
+          borderBottom: '1px solid',
+          borderColor: scrolled ? 'rgba(74, 74, 74, 0.08)' : 'transparent',
+          boxShadow: scrolled ? '0 4px 20px rgba(62, 125, 62, 0.06)' : 'none',
+          transition: 'background-color 0.25s, border-color 0.25s, box-shadow 0.25s',
         }}
       >
-        <Toolbar>
+        <Toolbar sx={{ minHeight: { xs: 56, sm: 64 }, px: { xs: 2, sm: 3 } }}>
           {!isMobile && (
             <IconButton
-              color="inherit"
               edge="start"
               onClick={handleDrawerToggle}
-              sx={{ mr: 2 }}
+              aria-label="メニューを開く"
+              sx={{
+                mr: 1.5,
+                color: 'text.secondary',
+                '&:hover': { backgroundColor: 'rgba(93, 156, 89, 0.08)', color: 'primary.dark' },
+              }}
             >
               <MenuIcon />
             </IconButton>
           )}
 
           {/* ロゴ */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexGrow: 1 }}>
+          <Box
+            component={RouterLink}
+            to="/list"
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              flexGrow: 1,
+              textDecoration: 'none',
+              color: 'inherit',
+              minWidth: 0,
+            }}
+          >
             <Box
               component="img"
               src="/logo.png"
-              alt="KAKEKAKEI"
-              sx={{
-                height: 32,
-                width: 'auto',
-              }}
+              alt=""
+              sx={{ height: { xs: 26, sm: 30 }, width: 'auto' }}
             />
             <Typography
-              variant="h6"
               sx={{
-                fontWeight: 700,
-                letterSpacing: '0.05em',
-                color: '#FFFFFF',
-                display: { xs: 'none', sm: 'block' },
+                fontWeight: 800,
+                fontSize: { xs: '1rem', sm: '1.1rem' },
+                letterSpacing: '0.12em',
+                color: 'primary.dark',
+                lineHeight: 1,
               }}
             >
               KAKEKAKEI
@@ -314,28 +338,47 @@ function Navigation() {
           </Box>
 
           {/* ユーザーメニュー */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography
-              variant="body2"
+          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            <Box
+              component="button"
+              type="button"
+              onClick={handleMenuOpen}
+              aria-label="アカウントメニュー"
               sx={{
-                display: { xs: 'none', sm: 'block' },
-                fontWeight: 500,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                p: 0.5,
+                pr: { xs: 0.5, sm: 1.5 },
+                border: '1px solid',
+                borderColor: 'rgba(74, 74, 74, 0.1)',
+                borderRadius: 999,
+                backgroundColor: 'rgba(255, 255, 255, 0.7)',
+                cursor: 'pointer',
+                font: 'inherit',
+                color: 'text.primary',
+                transition: 'border-color 0.2s, background-color 0.2s',
+                '&:hover': { borderColor: 'primary.light', backgroundColor: '#FFFFFF' },
               }}
             >
-              {user?.name}さん
-            </Typography>
-            <IconButton color="inherit" onClick={handleMenuOpen}>
               <Avatar
                 sx={{
-                  width: 36,
-                  height: 36,
-                  bgcolor: 'secondary.main',
-                  fontSize: '0.9rem',
+                  width: 30,
+                  height: 30,
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  background: 'linear-gradient(135deg, #F7B87D 0%, #E08C3F 100%)',
                 }}
               >
                 {user?.name?.charAt(0) || '?'}
               </Avatar>
-            </IconButton>
+              <Typography
+                variant="body2"
+                sx={{ display: { xs: 'none', sm: 'block' }, fontWeight: 600, fontSize: '0.85rem' }}
+              >
+                {user?.name}
+              </Typography>
+            </Box>
             <Menu
               anchorEl={anchorEl}
               open={Boolean(anchorEl)}
@@ -451,7 +494,7 @@ function AppContent() {
         component="main"
         sx={{
           flexGrow: 1,
-          pt: isAuthenticated ? 10 : 0,
+          pt: isAuthenticated ? { xs: 9, sm: 10 } : 0,
           pb:
             isAuthenticated && isMobile
               ? `calc(${BOTTOM_NAV_HEIGHT}px + env(safe-area-inset-bottom) + 24px)`
